@@ -12,6 +12,10 @@
 const char *
 pnp_id_table(const char *key);
 
+/* Generated file oui-id-table.c: */
+const char *
+_di_get_oui_name(uint8_t oui[static 3]);
+
 static bool
 cta_data_block_allowed_multiple(enum di_cta_data_block_tag tag)
 {
@@ -434,7 +438,7 @@ di_info_get_make(const struct di_info *info)
 	const struct di_displayid2_product_id *dpi;
 	uint8_t oui[3] = {0};
 	bool has_oui = false;
-	const char *manuf = NULL;
+	const char *manuf;
 	struct memory_stream m;
 
 	assert(!(info->edid && info->displayid2)); /* only one of these should be populated */
@@ -448,7 +452,7 @@ di_info_get_make(const struct di_info *info)
 			return NULL;
 		memcpy(oui, dpi->vendor, sizeof(dpi->vendor));
 		has_oui = true;
-		// TODO: fetch manufacturer name from OUI database
+		manuf = _di_get_oui_name(oui);
 	} else {
 		return NULL;
 	}
